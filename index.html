@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapport Présence YouSchool</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #111;
+    }
+
+    header p {
+      color: #666;
+      margin-top: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    /* Upload zone */
+    .upload-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2.5rem;
+      text-align: center;
+      border: 2px dashed #d0d5dd;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 1rem;
+    }
+
+    .upload-card:hover,
+    .upload-card.dragover {
+      border-color: #4f46e5;
+      background: #fafaff;
+    }
+
+    .upload-card input[type="file"] { display: none; }
+
+    .upload-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+      line-height: 1;
+    }
+
+    .upload-card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0.25rem;
+    }
+
+    .upload-card p {
+      font-size: 0.85rem;
+      color: #888;
+    }
+
+    .upload-card strong {
+      color: #4f46e5;
+    }
+
+    /* Config panel */
+    .config-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+      border: 1px solid #e5e7eb;
+    }
+
+    .config-card summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      user-select: none;
+    }
+
+    .config-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .config-table th {
+      text-align: left;
+      padding: 0.4rem 0.75rem;
+      color: #888;
+      font-weight: 500;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .config-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid #f7f7f7;
+    }
+
+    .config-table input {
+      padding: 0.2rem 0.4rem;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: monospace;
+      text-align: center;
+    }
+
+    .config-table input[type="time"] {
+      width: 90px;
+    }
+
+    .config-table input[type="number"] {
+      width: 60px;
+    }
+
+    .duration-cell {
+      color: #4f46e5;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .duration-error {
+      color: #dc2626;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: #f0fdf4;
+      color: #16a34a;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Output */
+    .output-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid #e5e7eb;
+      display: none;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .output-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .output-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { opacity: 0.85; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary { background: #4f46e5; color: white; }
+    .btn-secondary { background: #f3f4f6; color: #374151; }
+
+    .copy-feedback {
+      font-size: 0.82rem;
+      color: #16a34a;
+      font-weight: 500;
+      display: none;
+    }
+
+    textarea#reportOutput {
+      width: 100%;
+      height: 560px;
+      font-family: 'Courier New', 'Menlo', 'Monaco', monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      padding: 1rem;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fafafa;
+      resize: vertical;
+      color: #1a1a1a;
+      outline: none;
+    }
+
+    textarea#reportOutput:focus {
+      border-color: #4f46e5;
+      background: white;
+    }
+
+    .file-badge {
+      display: none;
+      font-size: 0.82rem;
+      color: #4f46e5;
+      background: #eeecff;
+      padding: 0.3rem 0.7rem;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+      width: fit-content;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Rapport Présence YouSchool</h1>
+    <p>Déposez le fichier <code>AGENTS_STATE_PER_DAY.csv</code> pour générer le rapport hebdomadaire</p>
+  </header>
+
+  <!-- Zone de dépôt -->
+  <div class="upload-card" id="uploadZone">
+    <input type="file" id="fileInput" accept=".csv,.txt">
+    <div class="upload-icon">📂</div>
+    <h2>Déposer le fichier CSV ici</h2>
+    <p>ou cliquer pour <strong>choisir un fichier</strong></p>
+  </div>
+
+  <!-- Config planning (modifiable) -->
+  <details class="config-card">
+    <summary>⚙️ Planning de référence (modifiable)</summary>
+    <table class="config-table">
+      <thead>
+        <tr>
+          <th>Jour</th>
+          <th>Début</th>
+          <th>Fin</th>
+          <th>Durée</th>
+          <th>Pause attendue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lundi</strong></td>
+          <td><input type="time" id="start_1" value="09:00"></td>
+          <td><input type="time" id="end_1"   value="18:00"></td>
+          <td><span class="duration-cell" id="dur_1">9h00</span></td>
+          <td><input type="number" id="break_1" value="80" min="0" max="240"> min</td>
+        </tr>
+        <tr>
+          <td><strong>Mardi</strong></td>
+          <td><input type="time" id="start_2" value="09:00"></td>
+          <td><input type="time" id="end_2"   value="17:00"></td>
+          <td><span class="duration-cell" id="dur_2">8h00</span></td>
+          <td><input type="number" id="break_2" value="80" min="0" max="240"> min</td>
+        </tr>
+        <tr>
+          <td><strong>Mercredi</strong></td>
+          <td><input type="time" id="start_3" value="08:30"></td>
+          <td><input type="time" id="end_3"   value="14:00"></td>
+          <td><span class="duration-cell" id="dur_3">5h30</span></td>
+          <td><input type="number" id="break_3" value="20" min="0" max="240"> min</td>
+        </tr>
+        <tr>
+          <td><strong>Jeudi</strong></td>
+          <td><input type="time" id="start_4" value="09:00"></td>
+          <td><input type="time" id="end_4"   value="18:00"></td>
+          <td><span class="duration-cell" id="dur_4">9h00</span></td>
+          <td><input type="number" id="break_4" value="80" min="0" max="240"> min</td>
+        </tr>
+        <tr>
+          <td><strong>Vendredi</strong></td>
+          <td><input type="time" id="start_5" value="08:30"></td>
+          <td><input type="time" id="end_5"   value="16:00"></td>
+          <td><span class="duration-cell" id="dur_5">7h30</span></td>
+          <td><input type="number" id="break_5" value="80" min="0" max="240"> min</td>
+        </tr>
+      </tbody>
+    </table>
+  </details>
+
+  <!-- Erreurs -->
+  <div class="alert alert-error" id="errorBox"></div>
+
+  <!-- Badge fichier -->
+  <div class="file-badge" id="fileBadge"></div>
+
+  <!-- Rapport généré -->
+  <div class="output-card" id="outputCard">
+    <div class="output-header">
+      <h2>Rapport généré</h2>
+      <div class="output-actions">
+        <span class="copy-feedback" id="copyFeedback">✓ Copié !</span>
+        <button class="btn btn-secondary" onclick="resetApp()">Nouveau fichier</button>
+        <button class="btn btn-primary" onclick="copyReport()">📋 Copier le rapport</button>
+      </div>
+    </div>
+    <textarea id="reportOutput" readonly spellcheck="false"></textarea>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// Planning de référence (durées en minutes)
+// ─────────────────────────────────────────────
+function timeInputToMin(val) {
+  if (!val || !val.includes(':')) return 0;
+  const [h, m] = val.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function getDuration(dayIndex) {
+  const start = document.getElementById(`start_${dayIndex}`).value;
+  const end   = document.getElementById(`end_${dayIndex}`).value;
+  const diff  = timeInputToMin(end) - timeInputToMin(start);
+  return diff > 0 ? diff : 0;
+}
+
+function updateDurations() {
+  const NAMES = { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi' };
+  for (let i = 1; i <= 5; i++) {
+    const span  = document.getElementById(`dur_${i}`);
+    const start = document.getElementById(`start_${i}`).value;
+    const end   = document.getElementById(`end_${i}`).value;
+    const diff  = timeInputToMin(end) - timeInputToMin(start);
+    if (diff <= 0) {
+      span.textContent = '⚠ invalide';
+      span.className = 'duration-cell duration-error';
+    } else {
+      span.textContent = minToHhmm(diff);
+      span.className = 'duration-cell';
+    }
+  }
+}
+
+function getSchedule() {
+  return {
+    1: { name: 'Lundi',    totalMin: getDuration(1), breakMin: parseInt(document.getElementById('break_1').value) || 80 },
+    2: { name: 'Mardi',    totalMin: getDuration(2), breakMin: parseInt(document.getElementById('break_2').value) || 80 },
+    3: { name: 'Mercredi', totalMin: getDuration(3), breakMin: parseInt(document.getElementById('break_3').value) || 20 },
+    4: { name: 'Jeudi',    totalMin: getDuration(4), breakMin: parseInt(document.getElementById('break_4').value) || 80 },
+    5: { name: 'Vendredi', totalMin: getDuration(5), breakMin: parseInt(document.getElementById('break_5').value) || 80 },
+  };
+}
+
+// ─────────────────────────────────────────────
+// Utilitaires
+// ─────────────────────────────────────────────
+function parseTimeToMin(t) {
+  if (!t || !t.includes(':')) return 0;
+  const parts = t.trim().split(':').map(Number);
+  const [h, m, s] = [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+  return Math.round(h * 60 + m + s / 60);
+}
+
+function minToHhmm(min) {
+  const a = Math.abs(min);
+  const h = Math.floor(a / 60);
+  const m = a % 60;
+  return `${h}h${String(m).padStart(2, '0')}`;
+}
+
+function formatDiff(diff) {
+  if (Math.abs(diff) <= 1) return '= (0 min)';
+  const sign = diff > 0 ? '+' : '';
+  return `${sign}${diff} min`;
+}
+
+function getDayOfWeek(dateStr) {
+  // DD/MM/YYYY → 1=Lun … 7=Dim
+  const [d, mo, y] = dateStr.split('/').map(Number);
+  const date = new Date(y, mo - 1, d);
+  const day = date.getDay(); // 0=Sun
+  return day === 0 ? 7 : day;
+}
+
+function emailToName(email) {
+  const local = email.split('@')[0];
+  return local.split('.').map(part =>
+    part.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-')
+  ).join(' ');
+}
+
+function sortDates(dates) {
+  return dates.slice().sort((a, b) => {
+    const [da, ma, ya] = a.split('/').map(Number);
+    const [db, mb, yb] = b.split('/').map(Number);
+    return new Date(ya, ma - 1, da) - new Date(yb, mb - 1, db);
+  });
+}
+
+// ─────────────────────────────────────────────
+// Parsing CSV
+// ─────────────────────────────────────────────
+function parseCSV(raw) {
+  // Supprimer le BOM éventuel (Excel)
+  const text = raw.charCodeAt(0) === 0xFEFF ? raw.slice(1) : raw;
+  const lines = text.trim().split(/\r?\n/);
+  const rows = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const p = line.split(';');
+    if (p.length < 7) continue;
+
+    const [email, date, connectionTime, availableTime, workingTime, breakTime, awayTime] = p;
+
+    if (!email || !email.includes('@')) continue;
+
+    const dow = getDayOfWeek(date);
+    if (dow > 5) continue; // week-end ignoré
+
+    rows.push({
+      name: emailToName(email),
+      email: email.trim(),
+      date: date.trim(),
+      dow,
+      connMin:  parseTimeToMin(connectionTime),
+      availMin: parseTimeToMin(availableTime),
+      workMin:  parseTimeToMin(workingTime),
+      breakMin: parseTimeToMin(breakTime),
+      awayMin:  parseTimeToMin(awayTime),
+    });
+  }
+  return rows;
+}
+
+// ─────────────────────────────────────────────
+// Génération du rapport texte
+// ─────────────────────────────────────────────
+function generateReport(rows) {
+  const SCHED = getSchedule();
+
+  // Grouper par date
+  const byDate = {};
+  for (const r of rows) {
+    (byDate[r.date] = byDate[r.date] || []).push(r);
+  }
+
+  const dates = sortDates(Object.keys(byDate));
+  const allDev = [];
+  const lines = [];
+
+  const today = new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  lines.push(`RAPPORT DE PRÉSENCE YOUSCHOOL`);
+  lines.push(`Généré le ${today}`);
+  lines.push(`${'─'.repeat(60)}`);
+  lines.push('');
+
+  // ── Légende ──
+  lines.push('Légende : [!] = écart notable  |  (=) = dans la norme');
+  lines.push('Seuils  : connexion < -30 min ou > +30 min  |  pause > +5 min');
+  lines.push('');
+
+  for (const date of dates) {
+    const people = [...byDate[date]].sort((a, b) => a.name.localeCompare(b.name));
+    const sched = SCHED[people[0].dow];
+
+    // Détecter journée partielle
+    const avgConn = people.reduce((s, p) => s + p.connMin, 0) / people.length;
+    const isPartial = avgConn < sched.totalMin * 0.4;
+
+    lines.push(`${'═'.repeat(60)}`);
+    lines.push(`  ${sched.name.toUpperCase()} ${date}${isPartial ? '  ⚠  DONNÉES PARTIELLES' : ''}`);
+    lines.push(`  Prévu : ${minToHhmm(sched.totalMin)} de connexion  |  Pause : ${minToHhmm(sched.breakMin)}`);
+    lines.push(`${'═'.repeat(60)}`);
+
+    if (isPartial) {
+      lines.push('  Journée non analysée (connexions < 40 % du temps prévu).');
+      lines.push('  Le fichier a probablement été exporté en cours de journée.');
+      lines.push('');
+      continue;
+    }
+
+    // En-tête tableau
+    const W = {
+      name:  Math.max(20, ...people.map(p => p.name.length)) + 2,
+      conn:  10,
+      cDiff: 14,
+      pause: 8,
+      pDiff: 14,
+    };
+
+    const hdr = [
+      'Collaborateur'.padEnd(W.name),
+      'Connexion'.padEnd(W.conn),
+      'Écart connexion'.padEnd(W.cDiff),
+      'Pause'.padEnd(W.pause),
+      'Écart pause'.padEnd(W.pDiff),
+    ].join('  ');
+
+    const sep = Object.values(W).map(w => '─'.repeat(w)).join('  ');
+
+    lines.push('  ' + hdr);
+    lines.push('  ' + sep);
+
+    for (const p of people) {
+      const connDiff  = p.connMin  - sched.totalMin;
+      const breakDiff = p.breakMin - sched.breakMin;
+
+      allDev.push({ ...p, connDiff, breakDiff, dayName: sched.name, sched });
+
+      const flagConn  = Math.abs(connDiff) > 30 ? '[!]' : '   ';
+      const flagPause = breakDiff > 5           ? '[!]' : '   ';
+
+      const row = [
+        (flagConn + ' ' + p.name).padEnd(W.name),
+        minToHhmm(p.connMin).padEnd(W.conn),
+        formatDiff(connDiff).padEnd(W.cDiff),
+        minToHhmm(p.breakMin).padEnd(W.pause),
+        (flagPause.trim() + ' ' + formatDiff(breakDiff)).trim().padEnd(W.pDiff),
+      ].join('  ');
+
+      lines.push('  ' + row);
+    }
+
+    lines.push('');
+  }
+
+  // ─────────────────────────────────────────────
+  // SYNTHÈSE
+  // ─────────────────────────────────────────────
+  lines.push(`${'═'.repeat(60)}`);
+  lines.push('  SYNTHÈSE');
+  lines.push(`${'═'.repeat(60)}`);
+  lines.push('');
+
+  // -- Absences / départs très anticipés
+  const absences = allDev.filter(d => d.connDiff < -30).sort((a, b) => a.connDiff - b.connDiff);
+  lines.push('▶ Connexion significativement inférieure au planning (> -30 min)');
+  lines.push('  ' + '─'.repeat(56));
+  if (absences.length === 0) {
+    lines.push('  Aucune anomalie détectée.');
+  } else {
+    const Wa = {
+      name: Math.max(20, ...absences.map(d => d.name.length)) + 2,
+      day:  20,
+      conn: 12,
+      diff: 12,
+    };
+    lines.push('  ' + [
+      'Collaborateur'.padEnd(Wa.name),
+      'Jour'.padEnd(Wa.day),
+      'Connexion'.padEnd(Wa.conn),
+      'Écart'.padEnd(Wa.diff),
+    ].join('  '));
+    lines.push('  ' + Object.values(Wa).map(w => '─'.repeat(w)).join('  '));
+    for (const d of absences) {
+      lines.push('  ' + [
+        d.name.padEnd(Wa.name),
+        `${d.dayName} ${d.date}`.padEnd(Wa.day),
+        minToHhmm(d.connMin).padEnd(Wa.conn),
+        formatDiff(d.connDiff).padEnd(Wa.diff),
+      ].join('  '));
+    }
+  }
+  lines.push('');
+
+  // -- Connexion supérieure
+  const overtimes = allDev.filter(d => d.connDiff > 30).sort((a, b) => b.connDiff - a.connDiff);
+  lines.push('▶ Connexion significativement supérieure au planning (> +30 min)');
+  lines.push('  ' + '─'.repeat(56));
+  if (overtimes.length === 0) {
+    lines.push('  Aucun dépassement significatif.');
+  } else {
+    const Wo = {
+      name: Math.max(20, ...overtimes.map(d => d.name.length)) + 2,
+      day:  20,
+      conn: 12,
+      diff: 12,
+    };
+    lines.push('  ' + [
+      'Collaborateur'.padEnd(Wo.name),
+      'Jour'.padEnd(Wo.day),
+      'Connexion'.padEnd(Wo.conn),
+      'Écart'.padEnd(Wo.diff),
+    ].join('  '));
+    lines.push('  ' + Object.values(Wo).map(w => '─'.repeat(w)).join('  '));
+    for (const d of overtimes) {
+      lines.push('  ' + [
+        d.name.padEnd(Wo.name),
+        `${d.dayName} ${d.date}`.padEnd(Wo.day),
+        minToHhmm(d.connMin).padEnd(Wo.conn),
+        formatDiff(d.connDiff).padEnd(Wo.diff),
+      ].join('  '));
+    }
+  }
+  lines.push('');
+
+  // -- Dépassements de pause
+  const breakEx = allDev.filter(d => d.breakDiff > 5).sort((a, b) => b.breakDiff - a.breakDiff);
+  lines.push('▶ Dépassements de pause (> +5 min)');
+  lines.push('  ' + '─'.repeat(56));
+  if (breakEx.length === 0) {
+    lines.push('  Aucun dépassement significatif.');
+  } else {
+    const Wb = {
+      name:  Math.max(20, ...breakEx.map(d => d.name.length)) + 2,
+      day:   20,
+      pause: 12,
+      diff:  12,
+    };
+    lines.push('  ' + [
+      'Collaborateur'.padEnd(Wb.name),
+      'Jour'.padEnd(Wb.day),
+      'Pause réelle'.padEnd(Wb.pause),
+      'Écart'.padEnd(Wb.diff),
+    ].join('  '));
+    lines.push('  ' + Object.values(Wb).map(w => '─'.repeat(w)).join('  '));
+    for (const d of breakEx) {
+      lines.push('  ' + [
+        d.name.padEnd(Wb.name),
+        `${d.dayName} ${d.date}`.padEnd(Wb.day),
+        minToHhmm(d.breakMin).padEnd(Wb.pause),
+        formatDiff(d.breakDiff).padEnd(Wb.diff),
+      ].join('  '));
+    }
+  }
+  lines.push('');
+  lines.push(`${'─'.repeat(60)}`);
+  lines.push(`Rapport basé sur ${allDev.length} enregistrements.`);
+
+  return lines.join('\n');
+}
+
+// ─────────────────────────────────────────────
+// UI
+// ─────────────────────────────────────────────
+const uploadZone = document.getElementById('uploadZone');
+const fileInput  = document.getElementById('fileInput');
+const outputCard = document.getElementById('outputCard');
+const reportTA   = document.getElementById('reportOutput');
+const errorBox   = document.getElementById('errorBox');
+const fileBadge  = document.getElementById('fileBadge');
+
+// Mise à jour live des durées quand on change un horaire
+for (let i = 1; i <= 5; i++) {
+  document.getElementById(`start_${i}`).addEventListener('input', updateDurations);
+  document.getElementById(`end_${i}`).addEventListener('input', updateDurations);
+}
+
+uploadZone.addEventListener('click', () => fileInput.click());
+
+uploadZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+  uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) processFile(f);
+});
+
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) processFile(e.target.files[0]);
+});
+
+function processFile(file) {
+  hideError();
+  if (!file.name.match(/\.(csv|txt)$/i)) {
+    showError('Format non supporté. Veuillez fournir un fichier .csv');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const rows = parseCSV(e.target.result);
+      if (rows.length === 0) {
+        showError(
+          'Aucune donnée valide détectée. Vérifiez que le fichier utilise le séparateur point-virgule ' +
+          'et contient les colonnes : name;date;connectionTime;availableTime;workingTime;breakTime;awayTime'
+        );
+        return;
+      }
+      const report = generateReport(rows);
+      reportTA.value = report;
+      fileBadge.textContent = `📄 ${file.name} — ${rows.length} enregistrements traités`;
+      fileBadge.style.display = 'block';
+      outputCard.style.display = 'block';
+      outputCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      showError('Erreur de traitement : ' + err.message);
+    }
+  };
+  reader.onerror = () => showError('Impossible de lire le fichier.');
+  reader.readAsText(file, 'UTF-8');
+}
+
+function showError(msg) {
+  errorBox.textContent = msg;
+  errorBox.style.display = 'block';
+}
+
+function hideError() {
+  errorBox.style.display = 'none';
+}
+
+function copyReport() {
+  reportTA.select();
+  navigator.clipboard.writeText(reportTA.value).then(() => {
+    const fb = document.getElementById('copyFeedback');
+    fb.style.display = 'inline';
+    setTimeout(() => fb.style.display = 'none', 2500);
+  }).catch(() => {
+    // Fallback pour navigateurs sans clipboard API
+    document.execCommand('copy');
+  });
+}
+
+function resetApp() {
+  fileInput.value = '';
+  outputCard.style.display = 'none';
+  fileBadge.style.display = 'none';
+  hideError();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
